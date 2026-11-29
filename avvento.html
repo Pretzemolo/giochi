@@ -5,41 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calendario dell'Avvento – Giaco&amp;Dario™</title>
 <style>
-  :root{
-    --bg1:#0b1a3a; --bg2:#1d3b6e; --rosso:#d7263d; --verde:#1b998b;
-    --oro:#f4c95d; --bianco:#fdfdfd; --porta:#22447a;
-  }
+  :root{--bg1:#0b1a3a;--bg2:#1d3b6e;--rosso:#d7263d;--verde:#1b998b;--oro:#f4c95d;--bianco:#fdfdfd;--blu:#22447a;--viola:#7b2d8e}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:"Trebuchet MS",system-ui,sans-serif;
-    background:linear-gradient(180deg,var(--bg1),var(--bg2));
-    color:var(--bianco); min-height:100vh; overflow-x:hidden;
-  }
+  body{font-family:"Trebuchet MS",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--bianco);min-height:100vh;overflow-x:hidden}
   #neve{position:fixed;inset:0;pointer-events:none;z-index:0}
   header{position:relative;z-index:1;text-align:center;padding:24px 12px 8px}
   h1{font-size:clamp(1.6rem,5vw,2.8rem);letter-spacing:1px;text-shadow:0 3px 0 var(--rosso)}
   h1 span{color:var(--oro)}
   #stato{margin-top:8px;font-size:1rem;opacity:.9}
+  #codice{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:14px auto 0;max-width:640px}
+  #codice span{width:22px;height:28px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:bold;font-family:monospace;color:var(--oro)}
+  #codice span.ok{background:rgba(244,201,93,.25);box-shadow:0 0 6px var(--oro)}
   #admin{display:none;margin:8px auto 0;background:var(--rosso);padding:4px 10px;border-radius:12px;font-size:.8rem;width:max-content}
-  main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:16px;
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
-  .porta{
-    aspect-ratio:1/1; perspective:600px; cursor:pointer; position:relative;
-    border-radius:12px; background:var(--oro);
-  }
-  .anta{
-    position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;
-    font-size:2.2rem;font-weight:bold;transform-origin:left center;transition:transform .7s ease;
-    border:3px dashed rgba(255,255,255,.35);box-shadow:0 6px 0 rgba(0,0,0,.35);
-  }
+  main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+  .porta{aspect-ratio:1/1;perspective:600px;cursor:pointer;position:relative;border-radius:12px;background:var(--oro)}
+  .anta{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:bold;transform-origin:left center;transition:transform .7s ease;border:3px dashed rgba(255,255,255,.35);box-shadow:0 6px 0 rgba(0,0,0,.35)}
   .porta:nth-child(4n+1) .anta{background:var(--rosso)}
   .porta:nth-child(4n+2) .anta{background:var(--verde)}
-  .porta:nth-child(4n+3) .anta{background:var(--porta)}
-  .porta:nth-child(4n+4) .anta{background:#7b2d8e}
-  .porta.grande{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+  .porta:nth-child(4n+3) .anta{background:var(--blu)}
+  .porta:nth-child(4n+4) .anta{background:var(--viola)}
+  .porta.grande{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;overflow:hidden}
   .porta.grande .anta{font-size:4rem}
-  .porta.grande{overflow:hidden}
-  .porta .dentro{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;border-radius:12px}
+  .porta .dentro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.4rem;border-radius:12px;color:#1a1a1a}
+  .porta .dentro small{font-size:.7rem;font-weight:bold;margin-top:4px;text-align:center;padding:0 4px}
   .porta.aperta .anta{transform:rotateY(-105deg)}
   .porta.chiusa .anta::after{content:"🔒";position:absolute;bottom:6px;right:8px;font-size:1rem}
   .porta.oggi .anta{animation:pulsa 1.4s infinite}
@@ -47,248 +35,570 @@
   .trema{animation:trema .4s}
   @keyframes trema{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
-  #finestra{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  #finestra{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
   #finestra.vis{display:flex}
-  .card{background:var(--bianco);color:#1a1a1a;border-radius:18px;max-width:460px;width:100%;padding:24px;text-align:center;
-    border-top:10px solid var(--rosso);animation:entra .35s ease}
+  .card{background:var(--bianco);color:#1a1a1a;border-radius:18px;max-width:520px;width:100%;max-height:94vh;overflow:auto;padding:20px;text-align:center;border-top:10px solid var(--rosso);animation:entra .35s ease}
   @keyframes entra{from{transform:scale(.6);opacity:0}}
-  .card .giorno{font-size:.9rem;color:#777}
-  .card .icona{font-size:3.4rem;margin:6px 0}
-  .card .tipo{display:inline-block;background:var(--verde);color:#fff;border-radius:10px;padding:3px 10px;font-size:.8rem;margin-bottom:10px}
-  .card p{font-size:1.15rem;line-height:1.45}
-  .card .risposta{margin-top:12px;font-weight:bold;color:var(--rosso);display:none}
-  .card button{margin-top:16px;border:0;border-radius:10px;padding:10px 18px;font-size:1rem;cursor:pointer;font-weight:bold}
-  .btn-svela{background:var(--oro);margin-right:6px}
-  .btn-chiudi{background:var(--porta);color:#fff}
-  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--rosso);padding:10px 16px;border-radius:12px;
-    display:none;z-index:20;font-weight:bold;text-align:center}
-  #codice{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:14px auto 0;max-width:640px}
-  #codice span{width:22px;height:28px;border-radius:5px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;
-    font-weight:bold;font-family:monospace;font-size:1rem;color:var(--oro)}
-  #codice span.ok{background:rgba(244,201,93,.25);box-shadow:0 0 6px var(--oro)}
-  .lettera{margin-top:14px;background:#0b1a3a;color:var(--oro);border-radius:10px;padding:8px;font-family:monospace;font-size:1.1rem}
-  .lettera b{font-size:1.6rem}
-  #c-input{display:none;margin-top:14px}
-  #c-input input{width:100%;padding:10px;font-size:1.1rem;border-radius:10px;border:2px solid var(--porta);text-transform:uppercase;text-align:center;font-family:monospace}
-  #c-input .msg{margin-top:8px;font-weight:bold}
+  .card .giorno{font-size:.85rem;color:#777}
+  .card h2{font-size:1.4rem;margin:4px 0}
+  .card .istr{font-size:.95rem;color:#444;margin-bottom:10px}
+  .btn{border:0;border-radius:10px;padding:10px 16px;font-size:1rem;cursor:pointer;font-weight:bold;margin:4px}
+  .b-oro{background:var(--oro)} .b-blu{background:var(--blu);color:#fff} .b-verde{background:var(--verde);color:#fff}
+  #esito{display:none;margin-top:12px;background:#0b1a3a;color:#fff;border-radius:12px;padding:12px}
+  #esito .lett{color:var(--oro);font-family:monospace;font-size:1.1rem;margin-top:6px}
+  #esito .lett b{font-size:1.8rem}
+
+  /* giochi */
+  .opz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .opz button{padding:12px 8px;border-radius:10px;border:2px solid #ccd;background:#f2f4fa;font-size:1rem;cursor:pointer}
+  .opz button.giusta{background:#bdf0c8;border-color:#2a9d4b}
+  .opz button.sbagliata{background:#f8c4c4;border-color:var(--rosso)}
+  .barra{height:8px;background:#ddd;border-radius:4px;overflow:hidden;margin-top:8px}
+  .barra div{height:100%;background:var(--rosso);width:100%}
+  .domanda{font-size:1.15rem;font-weight:bold;margin-top:6px}
+  .emoji-big{font-size:3rem;letter-spacing:6px}
+  .memo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .memo div{aspect-ratio:1/1;border-radius:10px;background:var(--blu);display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;user-select:none}
+  .memo div.su,.memo div.ok{background:#f2f4fa}
+  .memo div.ok{outline:3px solid var(--verde)}
+  .campo{width:100%;padding:10px;font-size:1.1rem;border-radius:10px;border:2px solid var(--blu);text-align:center;margin-top:8px}
+  .lettere-anag{font-family:monospace;font-size:2rem;letter-spacing:8px;font-weight:bold;color:var(--rosso)}
+  .gratta{position:relative;width:280px;height:160px;margin:0 auto;border-radius:12px;overflow:hidden}
+  .gratta .premio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff7dd;font-weight:bold;font-size:1.2rem;padding:8px}
+  .gratta .premio span{font-size:2.6rem}
+  .gratta canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+  .simon{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:240px;margin:10px auto}
+  .simon div{aspect-ratio:1/1;border-radius:14px;opacity:.45;cursor:pointer;transition:opacity .1s}
+  .simon div.luce{opacity:1;box-shadow:0 0 18px #fff8}
+  .tris{display:grid;grid-template-columns:repeat(3,80px);gap:6px;justify-content:center;margin-top:10px}
+  .tris div{height:80px;background:#f2f4fa;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;cursor:pointer}
+  .rifl{height:200px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:bold;color:#fff;cursor:pointer;user-select:none}
+  .arena{position:relative;height:280px;background:linear-gradient(#1d3b6e,#0b1a3a);border-radius:14px;overflow:hidden;margin-top:8px}
+  .arena span{position:absolute;font-size:2.2rem;cursor:pointer;user-select:none;animation:pop .2s}
+  @keyframes pop{from{transform:scale(0)}}
+  .info{display:flex;justify-content:space-between;font-weight:bold;margin-top:6px}
+  .sfondo img{max-width:200px;border-radius:12px;box-shadow:0 4px 14px #0005;margin-top:8px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--rosso);padding:10px 16px;border-radius:12px;display:none;z-index:20;font-weight:bold;text-align:center}
+  #btn-admin{position:fixed;bottom:12px;right:12px;z-index:5;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:1.2rem;cursor:pointer}
+  #btn-admin:hover{background:rgba(255,255,255,.25)}
+  #pannello-admin{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:12;padding:12px}
+  #pannello-admin.vis{display:flex}
+  #pannello-admin .card{max-width:340px}
   footer{position:relative;z-index:1;text-align:center;padding:20px;font-size:.85rem;opacity:.7}
 </style>
 </head>
 <body>
 <canvas id="neve"></canvas>
-
 <header>
   <h1>🎄 Calendario dell'Avvento <span>Giaco&amp;Dario™</span></h1>
   <div id="stato"></div>
   <div id="codice"></div>
   <div id="admin">MODALITÀ ADMIN – tutte le porte sbloccate</div>
 </header>
-
 <main id="griglia"></main>
 
 <div id="finestra">
   <div class="card">
     <div class="giorno" id="c-giorno"></div>
-    <div class="icona" id="c-icona"></div>
-    <div class="tipo" id="c-tipo"></div>
-    <p id="c-testo"></p>
-    <div class="risposta" id="c-risposta"></div>
-    <div class="lettera" id="c-lettera"></div>
-    <div id="c-input"><input id="c-campo" placeholder="SCRIVI IL CODICE" autocomplete="off"><button class="btn-svela" id="c-prova">Sblocca</button><div class="msg" id="c-msg"></div></div>
-    <div>
-      <button class="btn-svela" id="c-svela">Mostra la risposta</button>
-      <button class="btn-chiudi" id="c-chiudi">Chiudi</button>
-    </div>
+    <h2 id="c-titolo"></h2>
+    <div class="istr" id="c-istr"></div>
+    <div id="area"></div>
+    <div id="esito"><div id="esito-msg"></div><div class="lett" id="esito-lett"></div></div>
+    <div><button class="btn b-oro" id="c-rigioca" style="display:none">🔁 Rigioca</button><button class="btn b-blu" id="c-chiudi">Chiudi</button></div>
   </div>
 </div>
-
 <div id="toast"></div>
-<footer>Una porta al giorno, niente sbirciate! 😉</footer>
+<button id="btn-admin" title="Modalità admin">🔑</button>
+<div id="pannello-admin">
+  <div class="card">
+    <h2>🔑 Modalità admin</h2>
+    <div id="adm-form">
+      <div class="istr">Inserisci il codice admin per sbloccare tutte le caselle.</div>
+      <input class="campo" id="adm-campo" type="password" autocomplete="off" placeholder="Codice admin">
+      <div id="adm-msg" style="margin-top:8px;font-weight:bold;color:#d7263d"></div>
+      <button class="btn b-oro" id="adm-ok">Sblocca</button>
+    </div>
+    <div id="adm-attivo" style="display:none">
+      <div class="istr">La modalità admin è attiva: tutte le caselle sono sbloccate.</div>
+      <button class="btn b-oro" id="adm-esci">Esci dalla modalità admin</button>
+      <button class="btn b-oro" id="adm-reset">Azzera progressi</button>
+    </div>
+    <button class="btn b-blu" id="adm-chiudi">Chiudi</button>
+  </div>
+</div>
+<footer>Una porta al giorno, niente sbirciate! 😉 Completa ogni sorpresa per ottenere una lettera del codice segreto.</footer>
 
 <script>
 /* ============================================================
-   CONTENUTI: modifica qui testi, icone e risposte.
-   risposta: facoltativa (compare il pulsante "Mostra la risposta")
-   Ogni porta 1-23 contiene una lettera del CODICE SEGRETO (in ordine di giorno).
+   CONTENUTI – ogni porta è un mini-gioco o una sorpresa.
+   Completandola si ottiene una lettera del CODICE (porte 1-23).
    ============================================================ */
-const CODICE = "BUONNATALEDAGIACOEDARIO";   // 23 lettere = porte 1-23
+const CODICE = "BUONNATALEDAGIACOEDARIO";
 const CONTENUTI = {
-  1:{icona:"📼",tipo:"Fatto assurdo",testo:"Il primissimo video caricato su YouTube, nel 2005, si intitola \"Me at the zoo\" e dura solo 19 secondi."},
-  2:{icona:"👅",tipo:"Sfida",testo:"Di' \"Trentatré trentini entrarono a Trento tutti e trentatré trotterellando\" 5 volte di fila, veloce, senza sbagliare."},
-  3:{icona:"⚛️",tipo:"Fatto assurdo",testo:"Gli atomi sono quasi tutti vuoti: se togliessi lo spazio vuoto da tutti gli esseri umani della Terra, staremmo tutti dentro una zolletta di zucchero."},
-  4:{icona:"⛏️",tipo:"Fatto assurdo",testo:"Minecraft è il videogioco più venduto della storia: oltre 300 milioni di copie."},
-  5:{icona:"🦈",tipo:"Fatto assurdo",testo:"Gli squali esistono da prima degli alberi. Sì, prima delle foreste c'erano già loro."},
-  6:{icona:"🦶",tipo:"Sfida",testo:"Da seduto, fai girare il piede destro in senso orario. Ora, senza fermarti, disegna un 6 in aria con la mano destra. Cosa fa il piede? 😈"},
-  7:{icona:"🔴",tipo:"Fatto assurdo",testo:"Su Marte il cielo di giorno è color ruggine… ma i tramonti sono blu."},
-  8:{icona:"🐋",tipo:"Fatto assurdo",testo:"Il cuore di una balenottera azzurra pesa circa 180 kg: più di due persone adulte messe insieme."},
-  9:{icona:"⚡",tipo:"Sfida",testo:"Vai nella sezione Giochi, fai il Test dei riflessi e sfida un amico: chi perde fa 10 flessioni."},
-  10:{icona:"👾",tipo:"Fatto assurdo",testo:"Pac-Man in Giappone si chiamava Puck-Man. Il nome è stato cambiato in America per paura che qualcuno grattasse via un pezzo della P dai cabinati…"},
-  11:{icona:"🌩️",tipo:"Fatto assurdo",testo:"Un fulmine è circa 5 volte più caldo della superficie del Sole."},
-  12:{icona:"🎲",tipo:"Enigma",testo:"Un uomo spinge la sua auto fino a un hotel e capisce subito di essere in bancarotta. Perché?",risposta:"Sta giocando a Monopoli!"},
-  13:{icona:"🫃",tipo:"Fatto assurdo",testo:"Il tuo stomaco rinnova il suo rivestimento ogni pochi giorni. Se non lo facesse, finirebbe per digerire sé stesso."},
-  14:{icona:"🧑‍🚀",tipo:"Fatto assurdo",testo:"Nello spazio gli astronauti diventano più alti, fino a circa 5 cm, perché la colonna vertebrale si allunga senza gravità."},
-  15:{icona:"🔤",tipo:"Sfida",testo:"Recita l'alfabeto al contrario, dalla Z alla A, in meno di 20 secondi. Cronometro alla mano!"},
-  16:{icona:"🗼",tipo:"Fatto assurdo",testo:"D'estate la Torre Eiffel è circa 15 cm più alta che d'inverno: il ferro col caldo si dilata."},
-  17:{icona:"🤫",tipo:"Enigma",testo:"Basta dire il suo nome per romperlo. Che cos'è?",risposta:"Il silenzio"},
-  18:{icona:"♟️",tipo:"Fatto assurdo",testo:"Nel 1997 un computer, Deep Blue, ha battuto per la prima volta il campione del mondo di scacchi Garry Kasparov."},
-  19:{icona:"🌟",tipo:"Fatto assurdo",testo:"Un cucchiaino di materia di una stella di neutroni peserebbe miliardi di tonnellate."},
-  20:{icona:"😐",tipo:"Sfida",testo:"Sfida di famiglia: guardatevi negli occhi a due a due. Chi ride per primo perde. Il campione sfida il prossimo."},
-  21:{icona:"🍌",tipo:"Fatto assurdo",testo:"Le banane sono leggermente radioattive, per via del potassio che contengono. Tranquillo: dovresti mangiarne milioni per farti male."},
-  22:{icona:"🐱",tipo:"Fatto assurdo",testo:"I gatti non sentono il sapore dolce: non hanno i recettori per riconoscerlo."},
-  23:{icona:"🧠",tipo:"Enigma",testo:"Il papà di Marco ha cinque figli: Nana, Nene, Nini, Nono… Come si chiama il quinto?",risposta:"Marco!"},
-  24:{icona:"🔐",tipo:"Finale segreto",testo:"Hai raccolto tutte le lettere? Scrivi qui sotto il codice segreto per sbloccare il finale."}
+  1:{icona:"🖼️",titolo:"Sfondo: Neve di Dicembre",istr:"Il tuo primo regalo: uno sfondo natalizio per il telefono!",gioco:"sfondo",dati:{tema:"neve"}},
+  2:{icona:"❓",titolo:"Quiz di Natale a tempo",istr:"3 domande, 10 secondi l'una. Veloce!",gioco:"quiz",dati:{domande:[
+      {d:"In quale paese è nata la tradizione dell'albero di Natale addobbato?",o:["Germania","Italia","Finlandia","Stati Uniti"],g:0},
+      {d:"Quante sono le renne di Babbo Natale nella tradizione, senza contare Rudolph?",o:["6","8","9","12"],g:1},
+      {d:"Come si chiama Babbo Natale in Inghilterra?",o:["Santa Nick","Father Christmas","Mister Gift","Old Snow"],g:1}]}},
+  3:{icona:"🧠",titolo:"Memory natalizio",istr:"Trova tutte le coppie con meno mosse possibili.",gioco:"memory",dati:{simboli:["🎄","🎁","⛄","🦌","🍪","🔔"]}},
+  4:{icona:"🎬",titolo:"Indovina il film dalle emoji",istr:"Che film è? Hai 10 secondi per ognuno.",gioco:"quiz",dati:{emoji:true,domande:[
+      {d:"🦁👑",o:["Madagascar","Il Re Leone","Zootropolis","Tarzan"],g:1},
+      {d:"🚢🧊💔",o:["Titanic","Pirati dei Caraibi","Waterworld","Moby Dick"],g:0},
+      {d:"🦖🏝️",o:["Godzilla","King Kong","Jurassic Park","Cast Away"],g:2},
+      {d:"🐼🥋",o:["Kung Fu Panda","Karate Kid","Mulan","Ralph Spaccatutto"],g:0}]}},
+  5:{icona:"⚡",titolo:"Test dei riflessi",istr:"Clicca appena il riquadro diventa VERDE. 3 prove.",gioco:"riflessi",dati:{prove:3}},
+  6:{icona:"🪙",titolo:"Gratta e Vinci di San Nicola",istr:"Gratta l'argento col dito o col mouse e scopri il tuo titolo natalizio!",gioco:"gratta",dati:{premi:[["🍪","Re dei Biscotti"],["🦌","Pilota di Renne"],["⛄","Capo dei Pupazzi"],["🎮","Campione dei Giochi"],["🧦","Custode delle Calze"],["⭐","Stella Cometa"]]}},
+  7:{icona:"🔤",titolo:"Anagrammi di Natale",istr:"Rimetti in ordine le lettere. Puoi saltare se ti blocchi.",gioco:"anagramma",dati:{parole:["RENNA","SLITTA","PRESEPE"]}},
+  8:{icona:"🖼️",titolo:"Sfondo: Albero di Natale",istr:"Oggi si fa l'albero! Eccone uno per il tuo telefono.",gioco:"sfondo",dati:{tema:"albero"}},
+  9:{icona:"🎁",titolo:"Acchiappa i regali",istr:"Clicca più regali che puoi in 20 secondi!",gioco:"acchiappa",dati:{simbolo:"🎁",ogni:650,dura:1300,tempo:20}},
+  10:{icona:"❌",titolo:"Tris contro il Folletto",istr:"Tu sei ❌, il Folletto è ⭕. Riesci a batterlo?",gioco:"tris",dati:{}},
+  11:{icona:"🚀",titolo:"Quiz dello Spazio",istr:"3 domande, 10 secondi l'una.",gioco:"quiz",dati:{domande:[
+      {d:"Qual è il pianeta più grande del Sistema Solare?",o:["Saturno","Giove","Nettuno","Terra"],g:1},
+      {d:"Quanto ci mette la luce del Sole ad arrivare sulla Terra?",o:["8 secondi","8 minuti","8 ore","8 giorni"],g:1},
+      {d:"Chi è stato il primo uomo a camminare sulla Luna?",o:["Buzz Aldrin","Jurij Gagarin","Neil Armstrong","Samantha Cristoforetti"],g:2}]}},
+  12:{icona:"🎨",titolo:"Sequenza di luci",istr:"Ripeti la sequenza di colori. Arriva al livello 5!",gioco:"sequenza",dati:{obiettivo:5}},
+  13:{icona:"🔢",titolo:"Il numero segreto di Santa Lucia",istr:"Ho pensato un numero da 1 a 100. Hai 7 tentativi.",gioco:"numero",dati:{max:100,tentativi:7}},
+  14:{icona:"🐾",titolo:"Memory degli animali polari",istr:"Trova tutte le coppie!",gioco:"memory",dati:{simboli:["🐧","🐻‍❄️","🦭","🦊","🐋","🦉"]}},
+  15:{icona:"⌨️",titolo:"Dita di fulmine",istr:"Scrivi la frase il più velocemente possibile. Il tempo parte alla prima lettera.",gioco:"digita",dati:{frase:"Giaco e Dario sono i re del Natale"}},
+  16:{icona:"🎬",titolo:"Emoji Film – Livello 2",istr:"Più difficile! 10 secondi l'uno.",gioco:"quiz",dati:{emoji:true,domande:[
+      {d:"🐠🔍",o:["Alla ricerca di Nemo","Lo squalo","La sirenetta","Oceania"],g:0},
+      {d:"🧸🚀🤠",o:["Cars","Toy Story","Gli Incredibili","Up"],g:1},
+      {d:"❄️👸⛄",o:["Frozen","Cenerentola","Rapunzel","Brave"],g:0},
+      {d:"🧙‍♂️💍🌋",o:["Harry Potter","Il Signore degli Anelli","Narnia","Lo Hobbit"],g:1}]}},
+  17:{icona:"🪙",titolo:"Gratta e Vinci: il tuo superpotere",istr:"Gratta e scopri il tuo superpotere natalizio!",gioco:"gratta",dati:{premi:[["🌨️","Controlli la neve"],["⏸️","Fermi il tempo durante le verifiche"],["🍫","Cioccolata infinita"],["🛷","Slitta a reazione"],["🎯","Mira perfetta a palle di neve"],["😴","Dormi fino a mezzogiorno senza sensi di colpa"]]}},
+  18:{icona:"❄️",titolo:"Tempesta di fiocchi",istr:"Più veloce di prima! Acchiappa i fiocchi in 20 secondi.",gioco:"acchiappa",dati:{simbolo:"❄️",ogni:450,dura:900,tempo:20}},
+  19:{icona:"🎮",titolo:"Quiz dei videogiochi",istr:"Per veri gamer. 10 secondi l'una.",gioco:"quiz",dati:{domande:[
+      {d:"In Minecraft, quale mostro esplode quando ti si avvicina?",o:["Zombie","Enderman","Creeper","Scheletro"],g:2},
+      {d:"In quale paese è stato inventato Tetris?",o:["Giappone","Unione Sovietica","Stati Uniti","Germania"],g:1},
+      {d:"In che anno è uscita la Nintendo Switch?",o:["2012","2015","2017","2020"],g:2}]}},
+  20:{icona:"🔤",titolo:"Anagrammi difficili",istr:"Queste sono toste. Forza!",gioco:"anagramma",dati:{parole:["PANDORO","ZAMPOGNA","CALENDARIO"]}},
+  21:{icona:"🖼️",titolo:"Sfondo: Notte del Solstizio",istr:"È la notte più lunga dell'anno: ecco uno sfondo stellato.",gioco:"sfondo",dati:{tema:"notte"}},
+  22:{icona:"⚡",titolo:"Riflessi da campione",istr:"5 prove. Sotto i 300 ms sei un mito.",gioco:"riflessi",dati:{prove:5}},
+  23:{icona:"🎨",titolo:"Sequenza di luci – Boss finale",istr:"Arriva al livello 8 per diventare leggenda!",gioco:"sequenza",dati:{obiettivo:8}},
+  24:{icona:"🔐",titolo:"Il Finale Segreto",istr:"Hai raccolto tutte le lettere? Scrivi il codice segreto per sbloccare il regalo finale.",gioco:"finale",dati:{}}
 };
-const FINALE = "🎉 CODICE ESATTO! Sei ufficialmente un Agente Speciale di Giaco&Dario™. Fai uno screenshot di questa schermata e mandalo sul canale WhatsApp per entrare nella Hall of Fame. Buon Natale! 🎄";
-
-/* Ordine sparso delle porte nella griglia (la 24 è grande) */
+const FINALE = "🎉 CODICE ESATTO! Sei ufficialmente un Agente Speciale di Giaco&Dario™. Ecco il tuo sfondo d'oro esclusivo! Fai uno screenshot e mandalo sul canale WhatsApp per entrare nella Hall of Fame. Buon Natale! 🎄";
 const ORDINE = [7,15,3,20,11,1,18,9,24,13,5,22,2,16,10,19,4,12,21,6,14,23,8,17];
 
-/* ---------- logica ---------- */
-const params = new URLSearchParams(location.search);
-const ADMIN = params.get("admin") === "1";
-const CHIAVE = "gd_avvento_2026";
+/* ---------- utilità ---------- */
+const $ = id => document.getElementById(id);
+const mescola = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+let pulizia = [];
+const ogni = (f,ms) => { const id = setInterval(f,ms); pulizia.push(() => clearInterval(id)); return id; };
+const dopo = (f,ms) => { const id = setTimeout(f,ms); pulizia.push(() => clearTimeout(id)); return id; };
+const pulisci = () => { pulizia.forEach(f => f()); pulizia = []; };
+const leggi = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e){ return []; } };
+const scrivi = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 
-function oggi(){
-  const d = new Date();
-  return {anno:d.getFullYear(), mese:d.getMonth()+1, giorno:d.getDate()};
-}
+/* ---------- stato ---------- */
+const K_ADMIN = "gd_avvento_admin";
+const HASH_ADMIN = 930689246;   // codice admin (non scritto in chiaro)
+const hashCodice = s => { let x = 5381; for (const c of s) x = ((x*33) ^ c.charCodeAt(0)) >>> 0; return x; };
+const ADMIN = (() => { try { return sessionStorage.getItem(K_ADMIN) === "1"; } catch(e){ return false; } })();
+const K_APERTE = "gd_avvento_2026_aperte", K_LETTERE = "gd_avvento_2026_lettere";
+let aperte = leggi(K_APERTE), lettere = leggi(K_LETTERE);
 function giornoSbloccato(){
   if (ADMIN) return 24;
-  const t = oggi();
-  if (t.mese === 12) return Math.min(t.giorno, 24);
-  if (t.mese === 1 && t.anno > 2026) return 24;   // a gennaio tutto aperto
-  return 0;                                        // prima di dicembre
+  const d = new Date(), m = d.getMonth()+1;
+  if (m === 12) return Math.min(d.getDate(), 24);
+  if (m === 1 && d.getFullYear() > 2026) return 24;
+  return 0;
 }
-function leggiAperte(){
-  try { return JSON.parse(localStorage.getItem(CHIAVE)) || []; } catch(e){ return []; }
-}
-function salvaAperte(lista){
-  try { localStorage.setItem(CHIAVE, JSON.stringify(lista)); } catch(e){}
-}
-
-let aperte = leggiAperte();
 const sbloccato = giornoSbloccato();
-const griglia = document.getElementById("griglia");
-
-if (ADMIN) document.getElementById("admin").style.display = "block";
+if (ADMIN) $("admin").style.display = "block";
 
 function aggiornaStato(){
-  const s = document.getElementById("stato");
-  const t = oggi();
   if (sbloccato === 0){
-    const inizio = new Date(t.anno, 11, 1);
-    const giorni = Math.ceil((inizio - new Date()) / 86400000);
-    s.textContent = "Il calendario si apre il 1° dicembre: mancano " + giorni + " giorni! ⏳";
-  } else {
-    s.textContent = "Porte aperte: " + aperte.length + " / 24";
-  }
-}
-
-ORDINE.forEach(n => {
-  const p = document.createElement("div");
-  p.className = "porta" + (n === 24 ? " grande" : "");
-  p.dataset.n = n;
-  p.innerHTML = '<div class="dentro">' + CONTENUTI[n].icona + '</div><div class="anta">' + n + '</div>';
-  if (n > sbloccato) p.classList.add("chiusa");
-  if (n === sbloccato && !ADMIN && !aperte.includes(n)) p.classList.add("oggi");
-  if (aperte.includes(n) && n <= sbloccato) p.classList.add("aperta");
-  p.addEventListener("click", () => apri(p, n));
-  griglia.appendChild(p);
-});
-aggiornaStato();
-
-function disegnaCodice(){
-  const box = document.getElementById("codice");
-  box.innerHTML = "";
+    const d = new Date(), inizio = new Date(d.getFullYear(), 11, 1);
+    $("stato").textContent = "Il calendario si apre il 1° dicembre: mancano " + Math.ceil((inizio - d)/86400000) + " giorni! ⏳";
+  } else $("stato").textContent = "Lettere del codice trovate: " + lettere.length + " / 23";
+  const box = $("codice"); box.innerHTML = "";
   for (let i = 1; i <= 23; i++){
     const s = document.createElement("span");
-    const vista = aperte.includes(i) && i <= sbloccato;
-    s.textContent = vista ? CODICE[i-1] : "?";
-    if (vista) s.classList.add("ok");
+    const ok = lettere.includes(i) && i <= sbloccato;
+    s.textContent = ok ? CODICE[i-1] : "?"; if (ok) s.classList.add("ok");
     box.appendChild(s);
   }
 }
-disegnaCodice();
 
-function toast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.style.display = "block";
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", 2200);
-}
+/* ---------- griglia ---------- */
+ORDINE.forEach(n => {
+  const p = document.createElement("div"), c = CONTENUTI[n];
+  p.className = "porta" + (n === 24 ? " grande" : ""); p.dataset.n = n;
+  p.innerHTML = '<div class="dentro">' + c.icona + '<small>' + c.titolo + '</small></div><div class="anta">' + n + '</div>';
+  if (n > sbloccato) p.classList.add("chiusa");
+  if (n === sbloccato && !ADMIN && !aperte.includes(n)) p.classList.add("oggi");
+  if (aperte.includes(n) && n <= sbloccato) p.classList.add("aperta");
+  p.onclick = () => apri(p, n);
+  $("griglia").appendChild(p);
+});
+aggiornaStato();
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = "none", 2200); }
 
 function apri(p, n){
   if (n > sbloccato){
     p.classList.remove("trema"); void p.offsetWidth; p.classList.add("trema");
     if (sbloccato === 0) toast("Pazienza! Si comincia il 1° dicembre 🎄");
-    else {
-      const mancano = n - sbloccato;
-      toast("Ehi, niente sbirciate! Mancano " + mancano + (mancano === 1 ? " giorno" : " giorni") + " 😏");
-    }
+    else { const m = n - sbloccato; toast("Ehi, niente sbirciate! Mancano " + m + (m === 1 ? " giorno" : " giorni") + " 😏"); }
     return;
   }
   p.classList.add("aperta"); p.classList.remove("oggi");
-  if (!aperte.includes(n)){ aperte.push(n); salvaAperte(aperte); aggiornaStato(); disegnaCodice(); }
+  if (!aperte.includes(n)){ aperte.push(n); scrivi(K_APERTE, aperte); }
   setTimeout(() => mostra(n), 450);
 }
 
+let correnteN = 0;
 function mostra(n){
-  const c = CONTENUTI[n];
-  document.getElementById("c-giorno").textContent = n + " dicembre";
-  document.getElementById("c-icona").textContent = c.icona;
-  document.getElementById("c-tipo").textContent = c.tipo;
-  document.getElementById("c-testo").textContent = c.testo;
-  const r = document.getElementById("c-risposta");
-  const b = document.getElementById("c-svela");
-  r.style.display = "none";
-  if (c.risposta){ r.textContent = c.risposta; b.style.display = "inline-block"; }
-  else b.style.display = "none";
-  const L = document.getElementById("c-lettera");
-  if (n <= 23){ L.style.display = "block"; L.innerHTML = "🔐 Lettera n° " + n + " del codice: <b>" + CODICE[n-1] + "</b>"; }
-  else L.style.display = "none";
-  document.getElementById("c-input").style.display = (n === 24) ? "block" : "none";
-  document.getElementById("c-msg").textContent = "";
-  document.getElementById("finestra").classList.add("vis");
+  correnteN = n; const c = CONTENUTI[n];
+  $("c-giorno").textContent = n + " dicembre";
+  $("c-titolo").textContent = c.icona + " " + c.titolo;
+  $("c-istr").textContent = c.istr;
+  $("finestra").classList.add("vis");
+  avvia();
 }
-document.getElementById("c-svela").onclick = () => {
-  document.getElementById("c-risposta").style.display = "block";
-  document.getElementById("c-svela").style.display = "none";
+function avvia(){
+  pulisci();
+  const c = CONTENUTI[correnteN];
+  $("esito").style.display = "none"; $("c-rigioca").style.display = "none";
+  const area = $("area"); area.innerHTML = "";
+  GIOCHI[c.gioco](area, c.dati, fine);
+}
+function fine(msg){
+  pulisci();
+  const n = correnteN;
+  $("esito").style.display = "block";
+  $("esito-msg").innerHTML = msg;
+  if (n <= 23){
+    $("esito-lett").innerHTML = "🔐 Lettera n° " + n + " del codice: <b>" + CODICE[n-1] + "</b>";
+    if (!lettere.includes(n)){ lettere.push(n); scrivi(K_LETTERE, lettere); aggiornaStato(); }
+  } else $("esito-lett").innerHTML = "";
+  if (CONTENUTI[n].gioco !== "sfondo" && CONTENUTI[n].gioco !== "finale") $("c-rigioca").style.display = "inline-block";
+}
+$("c-rigioca").onclick = avvia;
+$("c-chiudi").onclick = () => { pulisci(); $("finestra").classList.remove("vis"); };
+$("finestra").onclick = e => { if (e.target.id === "finestra"){ pulisci(); e.currentTarget.classList.remove("vis"); } };
+
+/* ---------- pannello admin ---------- */
+$("btn-admin").onclick = () => {
+  $("adm-form").style.display = ADMIN ? "none" : "block";
+  $("adm-attivo").style.display = ADMIN ? "block" : "none";
+  $("adm-msg").textContent = ""; $("adm-campo").value = "";
+  $("pannello-admin").classList.add("vis");
+  if (!ADMIN) $("adm-campo").focus();
 };
-document.getElementById("c-prova").onclick = () => {
-  const v = document.getElementById("c-campo").value.toUpperCase().replace(/[^A-Z]/g,"");
-  const m = document.getElementById("c-msg");
-  if (v === CODICE){
-    document.getElementById("c-testo").textContent = FINALE;
-    document.getElementById("c-input").style.display = "none";
-    coriandoli();
-  } else {
-    m.style.color = "#d7263d";
-    m.textContent = "❌ Codice sbagliato. Mettile in ordine di giorno, dalla 1 alla 23!";
+$("adm-ok").onclick = () => {
+  const v = $("adm-campo").value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (hashCodice(v) === HASH_ADMIN){
+    try { sessionStorage.setItem(K_ADMIN, "1"); } catch(e){}
+    location.reload();
+  } else { $("adm-msg").textContent = "❌ Codice sbagliato"; }
+};
+$("adm-campo").onkeydown = e => { if (e.key === "Enter") $("adm-ok").click(); };
+$("adm-esci").onclick = () => { try { sessionStorage.removeItem(K_ADMIN); } catch(e){} location.reload(); };
+$("adm-reset").onclick = () => { scrivi(K_APERTE, []); scrivi(K_LETTERE, []); location.reload(); };
+$("adm-chiudi").onclick = () => $("pannello-admin").classList.remove("vis");
+
+/* ============================================================
+   MINI-GIOCHI
+   ============================================================ */
+const GIOCHI = {
+
+  quiz(area, d, fine){
+    let i = 0, punti = 0;
+    const qs = d.domande;
+    function domanda(){
+      const q = qs[i];
+      area.innerHTML = '<div>Domanda ' + (i+1) + ' di ' + qs.length + '</div>' +
+        '<div class="domanda ' + (d.emoji ? 'emoji-big' : '') + '">' + q.d + '</div>' +
+        '<div class="barra"><div id="tb"></div></div><div class="opz"></div>';
+      const opz = area.querySelector(".opz"); let risposto = false, t = 100;
+      q.o.forEach((o, k) => {
+        const b = document.createElement("button"); b.textContent = o;
+        b.onclick = () => rispondi(k); opz.appendChild(b);
+      });
+      const bar = $("tb");
+      const id = ogni(() => { t -= 1; bar.style.width = t + "%"; if (t <= 0) rispondi(-1); }, 100);
+      function rispondi(k){
+        if (risposto) return; risposto = true; clearInterval(id);
+        const bs = opz.querySelectorAll("button");
+        bs[q.g].classList.add("giusta");
+        if (k === q.g) punti++; else if (k >= 0) bs[k].classList.add("sbagliata");
+        dopo(() => { i++; if (i < qs.length) domanda(); else fine(commento(punti, qs.length)); }, 1000);
+      }
+    }
+    domanda();
+  },
+
+  memory(area, d, fine){
+    const carte = mescola(d.simboli.concat(d.simboli));
+    let girate = [], trovate = 0, mosse = 0, blocco = false;
+    area.innerHTML = '<div class="info"><span id="mm">Mosse: 0</span><span>Coppie: <b id="mc">0</b>/' + d.simboli.length + '</span></div><div class="memo"></div>';
+    const g = area.querySelector(".memo");
+    carte.forEach(s => {
+      const c = document.createElement("div"); c.dataset.s = s;
+      c.onclick = () => {
+        if (blocco || c.classList.contains("su") || c.classList.contains("ok")) return;
+        c.classList.add("su"); c.textContent = s; girate.push(c);
+        if (girate.length === 2){
+          mosse++; $("mm").textContent = "Mosse: " + mosse;
+          const [a, b] = girate;
+          if (a.dataset.s === b.dataset.s){
+            a.classList.add("ok"); b.classList.add("ok"); girate = []; trovate++; $("mc").textContent = trovate;
+            if (trovate === d.simboli.length) dopo(() => fine("🏆 Completato in <b>" + mosse + "</b> mosse!" + (mosse <= 10 ? " Memoria da elefante! 🐘" : "")), 500);
+          } else {
+            blocco = true;
+            dopo(() => { [a, b].forEach(x => { x.classList.remove("su"); x.textContent = ""; }); girate = []; blocco = false; }, 800);
+          }
+        }
+      };
+      g.appendChild(c);
+    });
+  },
+
+  anagramma(area, d, fine){
+    let i = 0, punti = 0;
+    function parola(){
+      const p = d.parole[i]; let m;
+      do { m = mescola(p.split("")).join(""); } while (m === p);
+      area.innerHTML = '<div>Parola ' + (i+1) + ' di ' + d.parole.length + '</div><div class="lettere-anag">' + m + '</div>' +
+        '<input class="campo" id="an" autocomplete="off" placeholder="Scrivi la parola"><div><button class="btn b-verde" id="ok">Conferma</button><button class="btn b-oro" id="salta">Salta</button></div><div id="msg"></div>';
+      const inp = $("an"); inp.focus();
+      const avanti = () => { i++; if (i < d.parole.length) parola(); else fine(commento(punti, d.parole.length)); };
+      $("ok").onclick = () => {
+        if (inp.value.trim().toUpperCase() === p){ punti++; $("msg").textContent = "✅ Esatto!"; dopo(avanti, 700); }
+        else { $("msg").textContent = "❌ Non è quella, riprova!"; }
+      };
+      inp.onkeydown = e => { if (e.key === "Enter") $("ok").click(); };
+      $("salta").onclick = () => { $("msg").textContent = "Era: " + p; dopo(avanti, 1200); };
+    }
+    parola();
+  },
+
+  gratta(area, d, fine){
+    const [ic, nome] = d.premi[Math.floor(Math.random()*d.premi.length)];
+    area.innerHTML = '<div class="gratta"><div class="premio"><span>' + ic + '</span>' + nome + '</div><canvas width="280" height="160"></canvas></div>';
+    const cv = area.querySelector("canvas"), g = cv.getContext("2d");
+    const grad = g.createLinearGradient(0,0,280,160); grad.addColorStop(0,"#b8b8b8"); grad.addColorStop(.5,"#e8e8e8"); grad.addColorStop(1,"#9a9a9a");
+    g.fillStyle = grad; g.fillRect(0,0,280,160);
+    g.fillStyle = "#666"; g.font = "bold 22px Trebuchet MS"; g.textAlign = "center"; g.fillText("GRATTA QUI ✨", 140, 88);
+    g.globalCompositeOperation = "destination-out";
+    let giu = false, finito = false;
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*280/r.width, (e.clientY-r.top)*160/r.height]; };
+    const graffia = e => { if (!giu) return; const [x,y] = pos(e); g.beginPath(); g.arc(x,y,18,0,Math.PI*2); g.fill(); };
+    const controlla = () => {
+      if (finito) return;
+      const px = g.getImageData(0,0,280,160).data; let vuoti = 0;
+      for (let k = 3; k < px.length; k += 16) if (px[k] === 0) vuoti++;
+      if (vuoti / (px.length/16) > .5){ finito = true; cv.style.transition = "opacity .5s"; cv.style.opacity = 0; dopo(() => fine("Il tuo titolo natalizio è: <b>" + ic + " " + nome + "</b>!"), 600); }
+    };
+    cv.onpointerdown = e => { giu = true; cv.setPointerCapture(e.pointerId); graffia(e); };
+    cv.onpointermove = graffia;
+    cv.onpointerup = () => { giu = false; controlla(); };
+  },
+
+  sequenza(area, d, fine){
+    const colori = ["#d7263d","#1b998b","#f4c95d","#3a6ee8"];
+    area.innerHTML = '<div class="info"><span>Livello: <b id="lv">1</b></span><span>Obiettivo: ' + d.obiettivo + '</span></div><div class="simon"></div><div id="msg">Guarda la sequenza…</div>';
+    const box = area.querySelector(".simon");
+    const pulsanti = colori.map((c, k) => { const b = document.createElement("div"); b.style.background = c; b.onclick = () => premi(k); box.appendChild(b); return b; });
+    let seq = [], pos = 0, ascolto = false;
+    const accendi = k => { pulsanti[k].classList.add("luce"); dopo(() => pulsanti[k].classList.remove("luce"), 350); };
+    function turno(){
+      seq.push(Math.floor(Math.random()*4)); pos = 0; ascolto = false;
+      $("lv").textContent = seq.length; $("msg").textContent = "Guarda la sequenza…";
+      seq.forEach((k, j) => dopo(() => accendi(k), 600 + j*600));
+      dopo(() => { ascolto = true; $("msg").textContent = "Tocca a te!"; }, 600 + seq.length*600);
+    }
+    function premi(k){
+      if (!ascolto) return;
+      accendi(k);
+      if (k !== seq[pos]){ ascolto = false; const liv = seq.length - 1; dopo(() => fine("Sei arrivato al livello <b>" + liv + "</b>. " + (liv >= d.obiettivo ? "🏆 Obiettivo raggiunto!" : "L'obiettivo era " + d.obiettivo + ": rigioca per batterlo!")), 400); return; }
+      pos++;
+      if (pos === seq.length){
+        ascolto = false;
+        if (seq.length >= d.obiettivo) dopo(() => fine("🏆 Livello " + seq.length + " raggiunto! Memoria di ferro!"), 500);
+        else dopo(turno, 700);
+      }
+    }
+    turno();
+  },
+
+  numero(area, d, fine){
+    const segreto = 1 + Math.floor(Math.random()*d.max); let usati = 0;
+    area.innerHTML = '<div class="info"><span>Tentativi rimasti: <b id="tr">' + d.tentativi + '</b></span></div>' +
+      '<input class="campo" id="nu" type="number" min="1" max="' + d.max + '" placeholder="Un numero da 1 a ' + d.max + '"><button class="btn b-verde" id="ok">Prova</button><div class="domanda" id="msg"></div>';
+    $("nu").focus();
+    $("ok").onclick = () => {
+      const v = parseInt($("nu").value, 10); if (!v) return;
+      usati++; $("tr").textContent = d.tentativi - usati; $("nu").value = ""; $("nu").focus();
+      if (v === segreto) return fine("🎯 Indovinato in <b>" + usati + "</b> tentativi! Era " + segreto + ".");
+      if (usati >= d.tentativi) return fine("Peccato! Il numero era <b>" + segreto + "</b>. Rigioca!");
+      $("msg").textContent = v < segreto ? "⬆️ Più alto di " + v : "⬇️ Più basso di " + v;
+    };
+    $("nu").onkeydown = e => { if (e.key === "Enter") $("ok").click(); };
+  },
+
+  tris(area, d, fine){
+    const b = Array(9).fill(""); let finito = false;
+    const linee = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    area.innerHTML = '<div class="tris"></div>';
+    const g = area.querySelector(".tris");
+    const celle = b.map((_, k) => { const c = document.createElement("div"); c.onclick = () => mossa(k); g.appendChild(c); return c; });
+    const vince = s => linee.some(l => l.every(k => b[k] === s));
+    const pieno = () => b.every(x => x);
+    function cerca(s){ for (const l of linee){ const v = l.map(k => b[k]); if (v.filter(x => x === s).length === 2 && v.includes("")) return l[v.indexOf("")]; } return -1; }
+    function folletto(){
+      let k = cerca("⭕"); if (k < 0) k = cerca("❌");
+      if (k < 0 && !b[4]) k = 4;
+      if (k < 0){ const libere = b.map((x,i) => x ? -1 : i).filter(i => i >= 0); k = libere[Math.floor(Math.random()*libere.length)]; }
+      b[k] = "⭕"; celle[k].textContent = "⭕";
+      if (vince("⭕")){ finito = true; dopo(() => fine("Il Folletto ha vinto 😈 Rigioca e prenditi la rivincita!"), 400); }
+      else if (pieno()){ finito = true; dopo(() => fine("🤝 Pareggio! Il Folletto è un osso duro."), 400); }
+    }
+    function mossa(k){
+      if (finito || b[k]) return;
+      b[k] = "❌"; celle[k].textContent = "❌";
+      if (vince("❌")){ finito = true; return dopo(() => fine("🏆 Hai battuto il Folletto!"), 400); }
+      if (pieno()){ finito = true; return dopo(() => fine("🤝 Pareggio!"), 400); }
+      finito = true; dopo(() => { finito = false; folletto(); }, 400);
+    }
+  },
+
+  digita(area, d, fine){
+    area.innerHTML = '<div class="domanda">"' + d.frase + '"</div><input class="campo" id="dg" autocomplete="off" placeholder="Scrivi qui…"><div id="msg"></div>';
+    const inp = $("dg"); inp.focus(); let t0 = 0;
+    inp.oninput = () => {
+      if (!t0) t0 = performance.now();
+      const v = inp.value;
+      inp.style.borderColor = d.frase.toLowerCase().startsWith(v.toLowerCase()) ? "#1b998b" : "#d7263d";
+      if (v.trim().toLowerCase() === d.frase.toLowerCase()){
+        const s = ((performance.now() - t0)/1000).toFixed(1);
+        fine("⌨️ Fatto in <b>" + s + " secondi</b>! " + (s < 8 ? "Dita di fulmine! ⚡" : "Riprova per scendere sotto gli 8 secondi!"));
+      }
+    };
+  },
+
+  riflessi(area, d, fine){
+    const tempi = [];
+    area.innerHTML = '<div class="info"><span>Prova <b id="np">1</b>/' + d.prove + '</span><span id="ul"></span></div><div class="rifl" id="rf">Clicca qui per iniziare</div>';
+    const r = $("rf"); let stato = "pronto", t0 = 0;
+    const setta = (c, txt) => { r.style.background = c; r.textContent = txt; };
+    setta("#22447a", "Clicca qui per iniziare");
+    r.onpointerdown = () => {
+      if (stato === "pronto"){ stato = "attesa"; setta("#d7263d", "Aspetta il verde…"); dopo(() => { stato = "via"; t0 = performance.now(); setta("#1b998b", "ORA! CLICCA!"); }, 1000 + Math.random()*2500); }
+      else if (stato === "attesa"){ pulisci(); stato = "pronto"; setta("#7b2d8e", "Troppo presto! 😅 Clicca per riprovare"); }
+      else if (stato === "via"){
+        const ms = Math.round(performance.now() - t0); tempi.push(ms); $("ul").textContent = "Ultimo: " + ms + " ms";
+        if (tempi.length >= d.prove){
+          stato = "fine"; const media = Math.round(tempi.reduce((a,b) => a+b, 0)/tempi.length);
+          fine("Media: <b>" + media + " ms</b> (migliore: " + Math.min(...tempi) + " ms). " + (media < 300 ? "Riflessi da ninja! 🥷" : media < 400 ? "Ottimo! 👍" : "Rigioca per migliorare!"));
+        } else { stato = "pronto"; $("np").textContent = tempi.length + 1; setta("#22447a", ms + " ms! Clicca per la prossima"); }
+      }
+    };
+  },
+
+  acchiappa(area, d, fine){
+    let punti = 0, resto = d.tempo;
+    area.innerHTML = '<div class="info"><span>Punti: <b id="pt">0</b></span><span>⏱️ <b id="tm">' + resto + '</b>s</span></div><div class="arena"></div>';
+    const ar = area.querySelector(".arena");
+    ogni(() => {
+      const s = document.createElement("span"); s.textContent = d.simbolo;
+      s.style.left = Math.random()*(ar.clientWidth - 44) + "px"; s.style.top = Math.random()*(ar.clientHeight - 44) + "px";
+      s.onpointerdown = () => { punti++; $("pt").textContent = punti; s.remove(); };
+      ar.appendChild(s); dopo(() => s.remove(), d.dura);
+    }, d.ogni);
+    ogni(() => { resto--; $("tm").textContent = resto; if (resto <= 0) fine("Ne hai presi <b>" + punti + "</b>! " + (punti >= 20 ? "Mani velocissime! 🏆" : "Rigioca per superare quota 20!")); }, 1000);
+  },
+
+  sfondo(area, d, fine){
+    area.innerHTML = '<div class="sfondo"><img alt="Sfondo"><div><a class="btn b-verde" download="giaco-dario-sfondo-' + d.tema + '.png" style="display:inline-block;text-decoration:none;color:#fff">⬇️ Scarica lo sfondo</a></div><div style="font-size:.8rem;color:#666;margin-top:4px">Dal telefono puoi anche tenere premuto sull\'immagine e salvarla.</div></div>';
+    const url = disegnaSfondo(d.tema);
+    area.querySelector("img").src = url; area.querySelector("a").href = url;
+    fine("🖼️ Sfondo sbloccato! Mettilo sul telefono e fallo vedere agli amici.");
+  },
+
+  finale(area, d, fine){
+    area.innerHTML = '<input class="campo" id="fc" autocomplete="off" placeholder="SCRIVI IL CODICE" style="text-transform:uppercase;font-family:monospace"><button class="btn b-oro" id="ok">Sblocca</button><div id="msg" style="margin-top:8px;font-weight:bold;color:#d7263d"></div>';
+    $("ok").onclick = () => {
+      const v = $("fc").value.toUpperCase().replace(/[^A-Z]/g, "");
+      if (v === CODICE){
+        coriandoli();
+        area.innerHTML = '<div class="sfondo"><img alt="Sfondo d\'oro"><div><a class="btn b-verde" download="giaco-dario-sfondo-oro.png" style="display:inline-block;text-decoration:none;color:#fff">⬇️ Scarica lo sfondo d\'oro</a></div></div>';
+        const url = disegnaSfondo("oro"); area.querySelector("img").src = url; area.querySelector("a").href = url;
+        fine(FINALE);
+      } else $("msg").textContent = "❌ Codice sbagliato. Mettile in ordine di giorno, dalla 1 alla 23!";
+    };
+    $("fc").onkeydown = e => { if (e.key === "Enter") $("ok").click(); };
   }
 };
-document.getElementById("c-campo").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("c-prova").click(); });
-document.getElementById("c-chiudi").onclick = () => document.getElementById("finestra").classList.remove("vis");
-document.getElementById("finestra").onclick = e => { if (e.target.id === "finestra") e.currentTarget.classList.remove("vis"); };
 
-/* ---------- neve ---------- */
-const cv = document.getElementById("neve"), ctx = cv.getContext("2d");
+function commento(p, tot){
+  const r = p / tot;
+  return "Hai fatto <b>" + p + "/" + tot + "</b>! " + (r === 1 ? "Perfetto! 🏆" : r >= .5 ? "Niente male! 👍" : "Rigioca per fare di meglio! 💪");
+}
+
+/* ---------- sfondi generati ---------- */
+function disegnaSfondo(tema){
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const pal = {neve:["#0b1a3a","#4a7fb5"],albero:["#0b2b22","#1b6b5b"],notte:["#03030f","#2b1d5c"],oro:["#2a1a00","#8a6100"]}[tema];
+  const sf = g.createLinearGradient(0,0,0,H); sf.addColorStop(0,pal[0]); sf.addColorStop(1,pal[1]); g.fillStyle = sf; g.fillRect(0,0,W,H);
+  const cerchio = (x,y,r,col) => { g.fillStyle = col; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill(); };
+  if (tema === "notte" || tema === "oro") for (let i = 0; i < 260; i++) cerchio(Math.random()*W, Math.random()*H*.75, Math.random()*3+.5, tema === "oro" ? "#ffe9a8" : "#ffffff");
+  if (tema === "notte"){ cerchio(800,520,110,"#fdf6d8"); cerchio(850,490,100,pal[0]); }
+  if (tema === "neve"){
+    g.fillStyle = "#f4f8ff"; g.beginPath(); g.moveTo(0,1500); g.quadraticCurveTo(300,1380,600,1480); g.quadraticCurveTo(850,1560,W,1440); g.lineTo(W,H); g.lineTo(0,H); g.fill();
+    cerchio(540,1420,150,"#fff"); cerchio(540,1220,110,"#fff"); cerchio(540,1060,80,"#fff");
+    cerchio(515,1045,9,"#222"); cerchio(565,1045,9,"#222");
+    g.fillStyle = "#f28c28"; g.beginPath(); g.moveTo(540,1065); g.lineTo(600,1078); g.lineTo(540,1085); g.fill();
+    g.fillStyle = "#d7263d"; g.fillRect(470,1125,140,30);
+    [1190,1240,1290].forEach(y => cerchio(540,y,10,"#222"));
+  }
+  if (tema === "albero"){
+    g.fillStyle = "#5a3a1a"; g.fillRect(500,1500,80,140);
+    [[1550,420],[1300,340],[1060,260]].forEach(([y,w]) => { g.fillStyle = "#1f8a4c"; g.beginPath(); g.moveTo(540,y-380); g.lineTo(540-w,y); g.lineTo(540+w,y); g.fill(); });
+    const pal2 = ["#d7263d","#f4c95d","#3a6ee8","#ffffff"];
+    for (let i = 0; i < 26; i++){ const y = 800 + Math.random()*700, half = (y-680)/2.1; cerchio(540 + (Math.random()*2-1)*half*.8, y, 18, pal2[i%4]); }
+    g.fillStyle = "#f4c95d"; stella(g,540,660,70,30);
+    g.fillStyle = "#f4f8ff"; g.fillRect(0,1640,W,H-1640);
+  }
+  if (tema === "oro"){
+    g.save(); g.translate(540,900);
+    for (let i = 0; i < 24; i++){ g.rotate(Math.PI/12); g.fillStyle = i%2 ? "rgba(244,201,93,.18)" : "rgba(255,255,255,.08)"; g.beginPath(); g.moveTo(0,0); g.lineTo(-60,-1200); g.lineTo(60,-1200); g.fill(); }
+    g.restore(); g.fillStyle = "#f4c95d"; stella(g,540,900,260,110);
+    g.fillStyle = "#2a1a00"; g.font = "bold 120px Trebuchet MS"; g.textAlign = "center"; g.fillText("🏆", 540, 950);
+  }
+  if (tema !== "oro") for (let i = 0; i < 180; i++) cerchio(Math.random()*W, Math.random()*H, Math.random()*5+1.5, "rgba(255,255,255,.8)");
+  g.textAlign = "center"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 12;
+  g.fillStyle = "#f4c95d"; g.font = "bold 120px Trebuchet MS"; g.fillText("Giaco&Dario™", 540, 330);
+  g.fillStyle = "#ffffff"; g.font = "bold 64px Trebuchet MS";
+  g.fillText(tema === "oro" ? "AGENTE SPECIALE" : "Buone Feste 2026", 540, 430);
+  if (tema === "oro"){ g.font = "48px Trebuchet MS"; g.fillText("Codice segreto decifrato ✔", 540, 1750); }
+  return c.toDataURL("image/png");
+}
+function stella(g, x, y, R, r){
+  g.beginPath();
+  for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rad = i%2 ? r : R; g.lineTo(x + Math.cos(a)*rad, y + Math.sin(a)*rad); }
+  g.closePath(); g.fill();
+}
+
+/* ---------- neve e coriandoli ---------- */
+const cv = $("neve"), ctx = cv.getContext("2d");
 let fiocchi = [], extra = [];
 function dimensiona(){ cv.width = innerWidth; cv.height = innerHeight; }
 addEventListener("resize", dimensiona); dimensiona();
-for (let i = 0; i < 90; i++) fiocchi.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*3+1, v:Math.random()*1+.4, o:Math.random()*Math.PI*2});
+for (let i = 0; i < 90; i++) fiocchi.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*3+1, v:Math.random()+.4, o:Math.random()*6.28});
 function coriandoli(){
-  const colori = ["#d7263d","#f4c95d","#1b998b","#ffffff","#7b2d8e"];
-  for (let i = 0; i < 160; i++) extra.push({x:innerWidth/2, y:innerHeight/2, vx:(Math.random()-.5)*12, vy:Math.random()*-12-2, c:colori[i%5], vita:120});
+  cv.style.zIndex = 11; setTimeout(() => cv.style.zIndex = 0, 3000);
+  const col = ["#d7263d","#f4c95d","#1b998b","#ffffff","#7b2d8e"];
+  for (let i = 0; i < 200; i++) extra.push({x:innerWidth/2, y:innerHeight/2, vx:(Math.random()-.5)*14, vy:Math.random()*-14-2, c:col[i%5], vita:140});
 }
 function anima(){
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  fiocchi.forEach(f => {
-    f.y += f.v; f.o += .01; f.x += Math.sin(f.o)*.4;
-    if (f.y > cv.height){ f.y = -5; f.x = Math.random()*cv.width; }
-    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
-  });
+  ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle = "rgba(255,255,255,.85)";
+  fiocchi.forEach(f => { f.y += f.v; f.o += .01; f.x += Math.sin(f.o)*.4; if (f.y > cv.height){ f.y = -5; f.x = Math.random()*cv.width; } ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.28); ctx.fill(); });
   extra = extra.filter(e => e.vita-- > 0);
-  extra.forEach(e => { e.x += e.vx; e.y += e.vy; e.vy += .3; ctx.fillStyle = e.c; ctx.fillRect(e.x, e.y, 7, 7); });
+  extra.forEach(e => { e.x += e.vx; e.y += e.vy; e.vy += .3; ctx.fillStyle = e.c; ctx.fillRect(e.x,e.y,7,7); });
   requestAnimationFrame(anima);
 }
 anima();
